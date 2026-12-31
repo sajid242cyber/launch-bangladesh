@@ -1,4 +1,9 @@
 -- Launch Bangladesh — Supabase setup (run once in the SQL Editor).
+-- Safe to re-run: every statement is idempotent, and it also works when
+-- public.profiles already exists from an earlier run. Ordering matters:
+-- ALL tables are created first, because SQL-language functions are
+-- validated at creation time and fail if a table they reference (e.g.
+-- lb_company_applications) does not exist yet.
 --
 -- Creates: profiles (roles + company approval), all lb_* platform tables,
 -- Row Level Security, guard triggers, privacy RPCs (ticket QR status,
@@ -33,97 +38,19 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+-- If profiles already exists from an earlier partial run, make sure every
+-- column this setup relies on is present (no-op on a fresh table).
+alter table public.profiles add column if not exists email text;
+alter table public.profiles add column if not exists full_name text not null default '';
+alter table public.profiles add column if not exists role text not null default 'passenger'
+  check (role in ('passenger', 'company', 'admin'));
+alter table public.profiles add column if not exists company_name text not null default '';
+alter table public.profiles add column if not exists company_status text not null default 'pending'
+  check (company_status in ('pending', 'approved', 'rejected'));
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
+
 alter table public.profiles enable row level security;
-
-create or replace function public.is_launch_admin()
-returns boolean language sql stable security definer
-set search_path = public as $$
-  select coalesce(
-    lower(coalesce(auth.jwt() ->> 'email', '')) = 'sajid242-15-137@diu.edu.bd',
-    false);
-$$;
-
-create or replace function public.lb_current_email()
-returns text language sql stable security definer
-set search_path = public as $$
-  select lower(coalesce(auth.jwt() ->> 'email', ''));
-$$;
-
-create or replace function public.lb_is_approved_company()
-returns boolean language sql stable security definer
-set search_path = public as $$
-  select exists (
-    select 1 from public.profiles p
-    where p.id = auth.uid()
-      and p.role = 'company'
-      and p.company_status = 'approved'
-  ) or exists (
-    select 1 from public.lb_company_applications a
-    where lower(a.contact_email) = public.lb_current_email()
-      and a.status = 'approved'
-  );
-$$;
-
-drop policy if exists "profiles read own or admin" on public.profiles;
-create policy "profiles read own or admin"
-  on public.profiles for select to authenticated
-  using (id = auth.uid() or public.is_launch_admin());
-
-drop policy if exists "profiles admin update" on public.profiles;
-create policy "profiles admin update"
-  on public.profiles for update to authenticated
-  using (public.is_launch_admin())
-  with check (public.is_launch_admin());
-
-create or replace function public.handle_new_launch_user()
-returns trigger language plpgsql security definer
-set search_path = public as $$
-declare v_role text;
-begin
-  if lower(new.email) = 'sajid242-15-137@diu.edu.bd' then
-    v_role := 'admin';
-  elsif coalesce(new.raw_user_meta_data ->> 'role', '') = 'company' then
-    v_role := 'company';
-  else
-    v_role := 'passenger';
-  end if;
-  insert into public.profiles
-    (id, email, full_name, role, company_name, company_status)
-  values (
-    new.id, lower(new.email),
-    coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    v_role,
-    case when v_role = 'company'
-      then coalesce(new.raw_user_meta_data ->> 'company_name', '')
-      else '' end,
-    case when v_role = 'company' then 'pending' else 'approved' end
-  ) on conflict (id) do nothing;
-  return new;
-end;
-$$;
-
-drop trigger if exists on_auth_user_created_launch on auth.users;
-create trigger on_auth_user_created_launch
-  after insert on auth.users
-  for each row execute function public.handle_new_launch_user();
-
-insert into public.profiles
-  (id, email, full_name, role, company_name, company_status)
-select
-  u.id, lower(u.email),
-  coalesce(u.raw_user_meta_data ->> 'full_name', ''),
-  case
-    when lower(u.email) = 'sajid242-15-137@diu.edu.bd' then 'admin'
-    when coalesce(u.raw_user_meta_data ->> 'role', '') = 'company' then 'company'
-    else 'passenger' end,
-  case when coalesce(u.raw_user_meta_data ->> 'role', '') = 'company'
-    then coalesce(u.raw_user_meta_data ->> 'company_name', '')
-    else '' end,
-  case when coalesce(u.raw_user_meta_data ->> 'role', '') = 'company'
-    and lower(u.email) <> 'sajid242-15-137@diu.edu.bd'
-    then 'pending' else 'approved' end
-from auth.users u
-on conflict (id) do nothing;
 
 -- ------------------------------------------------------------------- tables
 create table if not exists public.lb_company_launches (
@@ -284,6 +211,106 @@ create table if not exists public.lb_audit_logs (
   detail text not null default '',
   created_at timestamptz not null default now()
 );
+
+-- ---------------------------------------------------------- helper functions
+-- Created only after every table above exists (see header note).
+create or replace function public.is_launch_admin()
+returns boolean language sql stable security definer
+set search_path = public as $$
+  select coalesce(
+    lower(coalesce(auth.jwt() ->> 'email', '')) = 'sajid242-15-137@diu.edu.bd',
+    false);
+$$;
+
+create or replace function public.lb_current_email()
+returns text language sql stable security definer
+set search_path = public as $$
+  select lower(coalesce(auth.jwt() ->> 'email', ''));
+$$;
+
+create or replace function public.lb_is_approved_company()
+returns boolean language sql stable security definer
+set search_path = public as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid()
+      and p.role = 'company'
+      and p.company_status = 'approved'
+  ) or exists (
+    select 1 from public.lb_company_applications a
+    where lower(a.contact_email) = public.lb_current_email()
+      and a.status = 'approved'
+  );
+$$;
+
+-- ------------------------------------------------- profiles policies + trigger
+drop policy if exists "profiles read own or admin" on public.profiles;
+create policy "profiles read own or admin"
+  on public.profiles for select to authenticated
+  using (id = auth.uid() or public.is_launch_admin());
+
+drop policy if exists "profiles admin update" on public.profiles;
+create policy "profiles admin update"
+  on public.profiles for update to authenticated
+  using (public.is_launch_admin())
+  with check (public.is_launch_admin());
+
+create or replace function public.handle_new_launch_user()
+returns trigger language plpgsql security definer
+set search_path = public as $$
+declare v_role text;
+begin
+  if lower(new.email) = 'sajid242-15-137@diu.edu.bd' then
+    v_role := 'admin';
+  elsif coalesce(new.raw_user_meta_data ->> 'role', '') = 'company' then
+    v_role := 'company';
+  else
+    v_role := 'passenger';
+  end if;
+  insert into public.profiles
+    (id, email, full_name, role, company_name, company_status)
+  values (
+    new.id, lower(new.email),
+    coalesce(new.raw_user_meta_data ->> 'full_name', ''),
+    v_role,
+    case when v_role = 'company'
+      then coalesce(new.raw_user_meta_data ->> 'company_name', '')
+      else '' end,
+    case when v_role = 'company' then 'pending' else 'approved' end
+  ) on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_launch on auth.users;
+create trigger on_auth_user_created_launch
+  after insert on auth.users
+  for each row execute function public.handle_new_launch_user();
+
+insert into public.profiles
+  (id, email, full_name, role, company_name, company_status)
+select
+  u.id, lower(u.email),
+  coalesce(u.raw_user_meta_data ->> 'full_name', ''),
+  case
+    when lower(u.email) = 'sajid242-15-137@diu.edu.bd' then 'admin'
+    when coalesce(u.raw_user_meta_data ->> 'role', '') = 'company' then 'company'
+    else 'passenger' end,
+  case when coalesce(u.raw_user_meta_data ->> 'role', '') = 'company'
+    then coalesce(u.raw_user_meta_data ->> 'company_name', '')
+    else '' end,
+  case when coalesce(u.raw_user_meta_data ->> 'role', '') = 'company'
+    and lower(u.email) <> 'sajid242-15-137@diu.edu.bd'
+    then 'pending' else 'approved' end
+from auth.users u
+on conflict (id) do nothing;
+
+-- If the Super Admin's profile row already existed (earlier partial run),
+-- make sure it carries the admin role.
+update public.profiles
+set role = 'admin', company_status = 'approved'
+where lower(email) = 'sajid242-15-137@diu.edu.bd'
+  and (role <> 'admin' or company_status <> 'approved');
 
 -- ------------------------------------------------------------- guard triggers
 -- A company can never activate its own launch, feature itself, or hand a
