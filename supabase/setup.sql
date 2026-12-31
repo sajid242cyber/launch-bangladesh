@@ -243,6 +243,24 @@ set search_path = public as $$
   );
 $$;
 
+
+-- True when the signed-in account owns the given launch. Security definer
+-- on purpose: policies on OTHER tables (bookings, reviews) must not
+-- subquery lb_company_launches.owner_email directly, because that column
+-- is not selectable by anon/authenticated (column privileges below) and
+-- the subquery then fails with 42501 for every signed-in user — which
+-- blanked every dashboard (admin never saw submitted launches).
+create or replace function public.lb_owns_launch(p_launch_id bigint)
+returns boolean language sql stable security definer
+set search_path = public as $$
+  select exists (
+    select 1 from public.lb_company_launches l
+    where l.id = p_launch_id
+      and lower(l.owner_email) = public.lb_current_email()
+      and public.lb_current_email() <> ''
+  );
+$$;
+
 -- ------------------------------------------------- profiles policies + trigger
 drop policy if exists "profiles read own or admin" on public.profiles;
 create policy "profiles read own or admin"
@@ -476,11 +494,7 @@ create policy "bookings read scoped" on public.lb_bookings
   using (
     public.is_launch_admin()
     or (passenger_email <> '' and lower(passenger_email) = public.lb_current_email())
-    or exists (
-      select 1 from public.lb_company_launches l
-      where l.id = company_launch_id
-        and lower(l.owner_email) = public.lb_current_email()
-    )
+    or public.lb_owns_launch(company_launch_id)
   );
 
 drop policy if exists "bookings insert" on public.lb_bookings;
@@ -499,11 +513,7 @@ create policy "bookings update scoped" on public.lb_bookings
   using (
     public.is_launch_admin()
     or (passenger_email <> '' and lower(passenger_email) = public.lb_current_email())
-    or exists (
-      select 1 from public.lb_company_launches l
-      where l.id = company_launch_id
-        and lower(l.owner_email) = public.lb_current_email()
-    )
+    or public.lb_owns_launch(company_launch_id)
   )
   with check (true);  -- state machine enforced by lb_guard_booking
 
@@ -572,12 +582,8 @@ create policy "reviews delete admin or owning company" on public.lb_reviews
   for delete to authenticated
   using (
     public.is_launch_admin()
-    or exists (
-      select 1 from public.lb_company_launches l
-      where l.id = company_launch_id
-        and lower(l.owner_email) = public.lb_current_email()
-        and public.lb_is_approved_company()
-    )
+    or (public.lb_owns_launch(company_launch_id)
+        and public.lb_is_approved_company())
   );
 
 drop policy if exists "user profiles own" on public.lb_user_profiles;
@@ -1770,3 +1776,5 @@ revoke execute on function public.lb_launch_events() from public, anon, authenti
 revoke execute on function public.lb_application_events() from public, anon, authenticated;
 revoke execute on function public.lb_review_events() from public, anon, authenticated;
 revoke execute on function public.lb_parse_rooms(text) from public, anon, authenticated;
+revoke execute on function public.lb_owns_launch(bigint) from public, anon;
+grant execute on function public.lb_owns_launch(bigint) to authenticated;

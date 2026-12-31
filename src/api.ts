@@ -458,7 +458,12 @@ export const api = {
           ? db().from("lb_audit_logs").select("*").order("id", { ascending: false }).limit(150)
           : Promise.resolve({ data: [] as Row[], error: null }),
       ]);
-    for (const r of [bookings, favorites, notifications, launches, applications]) {
+    // Launches/applications are the core state — if they cannot load, say
+    // so. The rest degrade to empty instead of blanking every dashboard:
+    // one broken table must never hide a submitted launch from the Super
+    // Admin's verification list (that is exactly what a bookings-policy
+    // permission error once did).
+    for (const r of [launches, applications]) {
       if (r.error) fail(r.error, "Data could not be loaded. Please try again.");
     }
     const launchRows = await mergeLaunchPrivate((launches.data ?? []) as unknown as Row[]);
