@@ -11,13 +11,14 @@
 no demo data, ever. Every launch, schedule and fare is published by a company
 the Super Admin approved, and verified before it can sell a single ticket.**
 
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-launch--bangladesh.vercel.app-0b5a8f?style=for-the-badge)](https://launch-bangladesh.vercel.app)
+
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-Auth%20%2B%20Postgres%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-
-[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-launch--bangladesh.vercel.app-0b5a8f?style=for-the-badge)](https://launch-bangladesh.vercel.app)
+[![Vercel](https://img.shields.io/badge/Deploy-Vercel-000?logo=vercel&logoColor=white)](https://vercel.com)
 
 </div>
 
@@ -148,7 +149,6 @@ Browser (React SPA, Vercel)
    │
    └── Vercel serverless /api/img ── README screenshots only
 ```
-
 
 ## 🚀 Local Setup
 
