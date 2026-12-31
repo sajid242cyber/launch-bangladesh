@@ -1,0 +1,728 @@
+/* Fonts load from index.html <link> (preconnect + stylesheet) so they
+   download in parallel with the bundle instead of after this CSS. */
+@import "tailwindcss";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
+  --font-sans: "Hind Siliguri", "Plus Jakarta Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/*
+ * Launch Bangladesh colour grading — rich river blue, graded like golden-hour
+ * light on deep water: ink navy #051C36 · vivid ocean #0B5A8F · clear sky
+ * #3EA6E3 · warm gold #DCB877. Blues are saturated and clean (no gray/muddy
+ * cast); gold stays a warm accent so the blues read premium, not cold.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: #edf4fa;
+  --surface: #ffffff;
+  --surface-2: #e2eef8;
+  --text: #07233c;
+  --dim: #4c6c87;
+  --border: #c9deee;
+  --accent: #0b5a8f;
+  --accent-2: #3ea6e3;
+  --navy: #051c36;
+  --ocean: #0b5a8f;
+  --ocean-deep: #07456f;
+  --sky: #3ea6e3;
+  --sky-ink: #126fae;
+  --gold: #dcb877;
+  --gold-ink: #7a5a1e;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --ok: #14714a;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #03101f;
+    --surface: #07233c;
+    --surface-2: #0b3255;
+    --text: #eef6fd;
+    --dim: #a9c6dc;
+    --border: #17476f;
+    --accent: #56b8ec;
+    --on-accent: #03101f;
+    --gold-ink: #e8cf97;
+    --sky-ink: #84cbf2;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgba(72, 169, 230, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+/* ---- illustration motion (flat vector scenes in illustrations.tsx) ---- */
+
+@keyframes lb-bob {
+  0%, 100% { transform: translateY(0) rotate(-0.45deg); }
+  50% { transform: translateY(-7px) rotate(0.45deg); }
+}
+.lb-bob {
+  animation: lb-bob 5.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+}
+
+/*
+ * Sailing motion: the vessel surges gently forward and settles back while
+ * pitch (bow up/down) and roll stay out of phase, so it reads as a heavy
+ * launch pushing through river water rather than floating in place. The
+ * water, wake and banks move past it (below) to sell the travel.
+ */
+@keyframes lb-sail {
+  0% { transform: translate(0, 0) rotate(-0.55deg); }
+  22% { transform: translate(13px, -5px) rotate(0.35deg); }
+  45% { transform: translate(24px, -1px) rotate(0.7deg); }
+  68% { transform: translate(13px, -6px) rotate(-0.15deg); }
+  100% { transform: translate(0, 0) rotate(-0.55deg); }
+}
+.lb-sail {
+  animation: lb-sail 9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+}
+
+/* Wake foam: rings expand astern and fade, staggered by delay. */
+@keyframes lb-wake {
+  0% { transform: translateX(6px) scale(0.55); opacity: 0.75; }
+  100% { transform: translateX(-72px) scale(1.7); opacity: 0; }
+}
+.lb-wake {
+  animation: lb-wake 2.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+
+/* Bow wave: foam churns at the stem, swelling and relaxing. */
+@keyframes lb-bowfoam {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.85; }
+  50% { transform: translate(7px, -2px) scale(1.22); opacity: 0.55; }
+}
+.lb-bowfoam {
+  animation: lb-bowfoam 1.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+/* Water streaks streaming past the hull (dash flow = current). */
+@keyframes lb-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 240; }
+}
+.lb-flow { animation: lb-flow 3.2s linear infinite; }
+.lb-flow-slow { animation: lb-flow 6.5s linear infinite; }
+
+/* Hull reflection shimmering on the water under the vessel. */
+@keyframes lb-reflect {
+  0%, 100% { transform: translateX(0) scaleY(1); opacity: 0.16; }
+  50% { transform: translateX(9px) scaleY(0.82); opacity: 0.1; }
+}
+.lb-reflect {
+  animation: lb-reflect 4.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+/* Parallax: far bank/skyline drifts slowest, near bank faster — the vessel
+ * is travelling past them. Alternate direction keeps the loop seamless. */
+@keyframes lb-parallax-far {
+  from { transform: translateX(14px); }
+  to { transform: translateX(-22px); }
+}
+.lb-parallax-far { animation: lb-parallax-far 26s ease-in-out infinite alternate; }
+@keyframes lb-parallax-near {
+  from { transform: translateX(26px); }
+  to { transform: translateX(-40px); }
+}
+.lb-parallax-near { animation: lb-parallax-near 17s ease-in-out infinite alternate; }
+
+@keyframes lb-wave-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100px); }
+}
+.lb-wave { animation: lb-wave-move 7s linear infinite; }
+.lb-wave-fast { animation: lb-wave-move 4.2s linear infinite; }
+
+@keyframes lb-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(26px); }
+}
+.lb-drift { animation: lb-drift 11s ease-in-out infinite; }
+
+@keyframes lb-birds-move {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(34px, -10px); }
+}
+.lb-birds { animation: lb-birds-move 9s ease-in-out infinite; }
+
+@keyframes lb-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+.lb-blink { animation: lb-blink 1.9s ease-in-out infinite; }
+
+@keyframes lb-twinkle {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.3; }
+}
+.lb-twinkle { animation: lb-twinkle 2.8s ease-in-out infinite; }
+
+@keyframes lb-smoke {
+  0% { transform: translate(0, 0) scale(0.85); opacity: 0.6; }
+  100% { transform: translate(-26px, -20px) scale(1.3); opacity: 0.1; }
+}
+.lb-smoke {
+  animation: lb-smoke 3.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes lb-row {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(7deg); }
+}
+.lb-row {
+  animation: lb-row 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 8% 12%;
+}
+
+@keyframes lb-flag {
+  0%, 100% { transform: skewY(0deg); }
+  50% { transform: skewY(-5deg); }
+}
+.lb-flag {
+  animation: lb-flag 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+/*
+ * Front-page river journey: the flagship launch holds station mid-river
+ * while the world travels past it. Scenery is built as 1600-unit tiles
+ * (duplicated once) scrolling left at depth-graded speeds — clouds slowest,
+ * then the far bank (skyline/bridge), the near bank (villages, ghat, char),
+ * and foreground water props fastest — so the banks genuinely change like
+ * a real voyage. Passing vessels and bird flocks cross episodically: each
+ * keyframe travels, then holds off-screen, so encounters feel occasional
+ * rather than a conveyor belt. Negative delays phase everything so the
+ * scene is already alive on load; base positions form a complete static
+ * composition when motion is reduced.
+ */
+@keyframes lb-scroll-tile {
+  from { transform: translateX(0); }
+  to { transform: translateX(-1600px); }
+}
+.lb-journey-clouds { animation: lb-scroll-tile 175s linear infinite; }
+.lb-journey-far { animation: lb-scroll-tile 128s linear infinite; }
+.lb-journey-mid { animation: lb-scroll-tile 68s linear infinite; }
+.lb-journey-fore { animation: lb-scroll-tile 31s linear infinite; }
+
+/* Oncoming launch in the far lane: enters right, passes behind the
+   flagship, exits left, then a quiet stretch of river. */
+@keyframes lb-oncoming {
+  0% { transform: translateX(560px); }
+  62% { transform: translateX(-1850px); }
+  100% { transform: translateX(-1850px); }
+}
+.lb-oncoming { animation: lb-oncoming 44s linear infinite; }
+
+/* Same-direction launch far ahead, slowly overtaken (drifts astern). */
+@keyframes lb-overtake {
+  0% { transform: translateX(1250px); }
+  78% { transform: translateX(-650px); }
+  100% { transform: translateX(-650px); }
+}
+.lb-overtake { animation: lb-overtake 84s linear infinite; }
+
+/* Small boats crossing the foreground / far lane at their own tempos. */
+@keyframes lb-boat-rowing {
+  0% { transform: translateX(1400px); }
+  64% { transform: translateX(-520px); }
+  100% { transform: translateX(-520px); }
+}
+.lb-boat-rowing { animation: lb-boat-rowing 38s linear infinite; }
+@keyframes lb-boat-sail {
+  0% { transform: translateX(620px); }
+  72% { transform: translateX(-1500px); }
+  100% { transform: translateX(-1500px); }
+}
+.lb-boat-sail { animation: lb-boat-sail 58s linear infinite; }
+@keyframes lb-boat-motor {
+  0% { transform: translateX(950px); }
+  58% { transform: translateX(-1250px); }
+  100% { transform: translateX(-1250px); }
+}
+.lb-boat-motor { animation: lb-boat-motor 27s linear infinite; }
+
+/* Bird flocks crossing the sky, wings flapping (scaleY on each bird). */
+@keyframes lb-fly-left {
+  0% { transform: translate(760px, -34px); }
+  60% { transform: translate(-1500px, 42px); }
+  100% { transform: translate(-1500px, 42px); }
+}
+.lb-fly-left { animation: lb-fly-left 36s linear infinite; }
+@keyframes lb-fly-right {
+  0% { transform: translate(-620px, 26px); }
+  65% { transform: translate(1500px, -30px); }
+  100% { transform: translate(1500px, -30px); }
+}
+.lb-fly-right { animation: lb-fly-right 52s linear infinite; }
+@keyframes lb-flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.32); }
+}
+.lb-flap {
+  animation: lb-flap 0.85s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Radar bar sweeping on the bridge mast (foreshortening = rotation). */
+@keyframes lb-radar {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.12); }
+}
+.lb-radar {
+  animation: lb-radar 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Cabin ceiling fan. */
+@keyframes lb-fan {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.lb-fan {
+  animation: lb-fan 1.15s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---- interface motion ---- */
+
+@keyframes lb-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(72, 169, 230, 0.55); }
+  70% { box-shadow: 0 0 0 12px rgba(72, 169, 230, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(72, 169, 230, 0); }
+}
+.gps-dot {
+  animation: lb-pulse-ring 1.8s ease-out infinite;
+}
+
+@keyframes lb-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: lb-rise 0.45s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .gps-dot, .lb-bob, .lb-sail, .lb-wake, .lb-bowfoam, .lb-flow,
+  .lb-flow-slow, .lb-reflect, .lb-parallax-far, .lb-parallax-near,
+  .lb-wave, .lb-wave-fast, .lb-drift, .lb-birds,
+  .lb-blink, .lb-twinkle, .lb-smoke, .lb-row, .lb-flag,
+  .lb-journey-clouds, .lb-journey-far, .lb-journey-mid, .lb-journey-fore,
+  .lb-oncoming, .lb-overtake, .lb-boat-rowing, .lb-boat-sail,
+  .lb-boat-motor, .lb-fly-left, .lb-fly-right, .lb-flap, .lb-radar, .lb-fan {
+    animation: none;
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
+
+/* ---- premium homepage sections (schedule / why / FAQ) ---- */
+
+/* Scroll reveal: sections rise in as they enter the viewport (staggered
+ * via transition-delay from the Reveal component). */
+.lb-reveal {
+  /* Starts softened, never fully invisible: controls inside stay visible
+   * and operable even before the reveal triggers. */
+  opacity: 0.22;
+  transform: translateY(24px);
+  filter: saturate(0.65);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.7s ease;
+  will-change: opacity, transform;
+}
+.lb-reveal-in { opacity: 1; transform: none; filter: none; }
+
+/* Card hover lift with a river-blue shadow. */
+.lb-card-lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.lb-card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 44px rgba(7, 69, 111, 0.18);
+  border-color: rgba(62, 166, 227, 0.55);
+}
+
+/* Animated dashed route line (from-port → to-port) flowing like current. */
+@keyframes lb-route-flow { to { background-position-x: 24px; } }
+.lb-route-line {
+  height: 2px;
+  flex: 1;
+  min-width: 22px;
+  border-radius: 2px;
+  background-image: linear-gradient(90deg, var(--sky) 55%, transparent 45%);
+  background-size: 12px 2px;
+  background-repeat: repeat-x;
+  animation: lb-route-flow 1.1s linear infinite;
+  opacity: 0.8;
+}
+
+/* Pulsing LIVE dot beside the Bangladesh clock. */
+@keyframes lb-live-dot {
+  0% { box-shadow: 0 0 0 0 rgba(62, 166, 227, 0.55); }
+  70% { box-shadow: 0 0 0 9px rgba(62, 166, 227, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(62, 166, 227, 0); }
+}
+.lb-live-dot { animation: lb-live-dot 1.8s ease-out infinite; }
+
+/* Gentle float for promo iconography. */
+@keyframes lb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.lb-float { animation: lb-float 3.6s ease-in-out infinite; }
+
+/* Ocean → sky → gold gradient word in section titles. */
+.lb-grad-text {
+  background: linear-gradient(92deg, var(--ocean), var(--sky) 55%, #b98a3e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  .lb-grad-text {
+    background: linear-gradient(92deg, var(--sky), #9fd8f7 55%, var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-reveal { opacity: 1; transform: none; transition: none; }
+  .lb-route-line, .lb-live-dot, .lb-float { animation: none; }
+  .lb-card-lift:hover { transform: none; }
+}
+
+/* ---- aesthetic detail layer (2026-12-31): ambient light, glass, gold
+ * framing, sheen sweeps and soft depth across the homepage ---- */
+
+/* Layered river-light ambience behind the whole page. */
+body {
+  background:
+    radial-gradient(1100px 520px at 85% -120px, rgba(62, 166, 227, 0.20), transparent 62%),
+    radial-gradient(900px 480px at -10% 38%, rgba(220, 184, 119, 0.14), transparent 60%),
+    radial-gradient(1000px 560px at 110% 78%, rgba(11, 90, 143, 0.14), transparent 62%),
+    var(--bg);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background:
+      radial-gradient(1100px 520px at 85% -120px, rgba(62, 166, 227, 0.16), transparent 62%),
+      radial-gradient(900px 480px at -10% 38%, rgba(220, 184, 119, 0.08), transparent 60%),
+      radial-gradient(1000px 560px at 110% 78%, rgba(11, 90, 143, 0.22), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+}
+
+/* Frosted glass panel (clock card, kicker pills, countdown). */
+.lb-glass {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 18px 40px rgba(7, 69, 111, 0.13);
+}
+@media (prefers-color-scheme: dark) {
+  .lb-glass {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Sheen sweep across primary/gold buttons on hover. */
+.lb-shine { position: relative; overflow: hidden; isolation: isolate; }
+.lb-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.42) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lb-shine:hover::after { transform: translateX(130%); }
+.lb-shine:active { transform: translateY(1px) scale(0.99); }
+
+/* Gallery frame for the FAQ-side animation: gold inner ring, soft top
+ * light and a gentle bottom vignette — animation only, no text. */
+.lb-scene-frame {
+  box-shadow:
+    0 30px 70px rgba(5, 28, 54, 0.35),
+    0 0 0 1px rgba(220, 184, 119, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.lb-scene-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.20), transparent 26%),
+    linear-gradient(0deg, rgba(5, 28, 54, 0.38), transparent 34%);
+}
+.lb-scene-frame::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px rgba(220, 184, 119, 0.22);
+}
+
+/* Animated gradient timeline spine for Today's Schedule. */
+@keyframes lb-timeline-flow {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 220px; }
+}
+.lb-timeline {
+  background-image: linear-gradient(180deg,
+    var(--sky) 0%, var(--ocean) 38%, var(--gold) 72%, var(--sky) 100%);
+  background-size: 100% 220px;
+  animation: lb-timeline-flow 7s linear infinite;
+  opacity: 0.75;
+}
+
+/* Slow drifting ambient orb behind sections. */
+@keyframes lb-orb-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(28px, -18px) scale(1.08); }
+}
+.lb-orb { animation: lb-orb-drift 14s ease-in-out infinite; }
+
+/* Gold corner accents for framed scenes. */
+.lb-corner { position: absolute; z-index: 4; width: 30px; height: 30px; pointer-events: none; }
+.lb-corner-tl { top: 8px; left: 8px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); border-top-left-radius: 26px; }
+.lb-corner-tr { top: 8px; right: 8px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); border-top-right-radius: 26px; }
+.lb-corner-bl { bottom: 8px; left: 8px; border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); border-bottom-left-radius: 26px; }
+.lb-corner-br { bottom: 8px; right: 8px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); border-bottom-right-radius: 26px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-timeline, .lb-orb { animation: none; }
+  .lb-shine::after { display: none; }
+}
+
+/* ---- seat-type designer cards (booking) ---- */
+.lb-seat-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.lb-seat-card:hover { transform: translateY(-4px); }
+.lb-seat-card:active { transform: translateY(-1px) scale(0.99); }
+@media (prefers-reduced-motion: reduce) {
+  .lb-seat-card, .lb-seat-card:hover { transform: none; transition: none; }
+}
+
+/* ---- 2026-12-31 edit: text/animation beauty beyond the hero ---- */
+
+/* Section titles: slow river-light shimmer across gradient words. */
+@keyframes lb-shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.lb-grad-text {
+  background-size: 220% 100%;
+  animation: lb-shimmer 7s ease-in-out infinite;
+}
+
+/* River marquee: port names drifting like current under the hero. */
+@keyframes lb-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.lb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lb-marquee 46s linear infinite;
+}
+.lb-marquee:hover .lb-marquee-track { animation-play-state: paused; }
+
+/* Headline words rise in one by one. */
+@keyframes lb-word-rise {
+  from { opacity: 0; transform: translateY(0.45em) rotate(1.5deg); }
+  to { opacity: 1; transform: none; }
+}
+.lb-word {
+  display: inline-block;
+  animation: lb-word-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Nav link underline sweep. */
+.lb-navlink { position: relative; }
+.lb-navlink::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 4px;
+  height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--sky));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lb-navlink:hover::after, .lb-navlink[aria-current="page"]::after { transform: scaleX(1); }
+
+/* Bus-seat shaped picker buttons: headrest + cushion shading. */
+.lb-seatbtn {
+  position: relative;
+  border-radius: 12px 12px 8px 8px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.lb-seatbtn::before {
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%; top: 4px;
+  height: 7px; border-radius: 4px;
+  background: currentColor;
+  opacity: 0.22;
+}
+.lb-seatbtn:not(:disabled):hover { transform: translateY(-2px); }
+.lb-seatbtn:not(:disabled):active { transform: translateY(0) scale(0.97); }
+
+/* Sofa-shaped picker buttons: plump cushion with seam lines. */
+.lb-sofabtn {
+  position: relative;
+  border-radius: 16px 16px 10px 10px;
+  background-image:
+    linear-gradient(90deg, transparent 31%, rgba(255,255,255,0.35) 32%, transparent 33%,
+      transparent 65%, rgba(255,255,255,0.35) 66%, transparent 67%);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.lb-sofabtn:not(:disabled):hover { transform: translateY(-2px); }
+.lb-sofabtn:not(:disabled):active { transform: translateY(0) scale(0.97); }
+
+/* Premium ticket: perforation notches + dashed tear line. */
+.lb-ticket-perf {
+  background-image: linear-gradient(90deg, var(--border) 55%, transparent 45%);
+  background-size: 12px 2px;
+  background-repeat: repeat-x;
+  height: 2px;
+}
+@keyframes lb-stamp-in {
+  0% { opacity: 0; transform: rotate(-14deg) scale(1.6); }
+  60% { opacity: 1; transform: rotate(-8deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+.lb-stamp { animation: lb-stamp-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Delete confirm arm state. */
+@keyframes lb-arm-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(179, 38, 30, 0); }
+}
+.lb-arm { animation: lb-arm-pulse 1.1s ease-in-out infinite; }
+
+/* Route stop timeline dots. */
+.lb-stop-dot {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-grad-text, .lb-marquee-track, .lb-word, .lb-stamp, .lb-arm { animation: none; }
+  .lb-seatbtn:not(:disabled):hover, .lb-sofabtn:not(:disabled):hover { transform: none; }
+}
+
+/* ---- performance layer (2026-12-31): same visuals, smoother motion ----
+ * Scenes pause their CSS animations while off screen (class toggled by
+ * IntersectionObserver in illustrations.tsx) and while the tab is hidden;
+ * on screen every animation runs exactly as before. */
+.lb-anim-paused, .lb-anim-paused *,
+.lb-tab-hidden .lb-marquee-track, .lb-tab-hidden .lb-route-line,
+.lb-tab-hidden .lb-timeline, .lb-tab-hidden .lb-orb,
+.lb-tab-hidden .lb-grad-text, .lb-tab-hidden .lb-live-dot,
+.lb-tab-hidden .lb-float, .lb-tab-hidden .lb-flow,
+.lb-tab-hidden .lb-flow-slow {
+  animation-play-state: paused !important;
+}
+/* Keep each animated scene's paint contained to its own box so scrolling
+ * never repaints neighbouring sections. */
+.lb-scene { contain: layout paint; }
+/* Hero journey layers composite on the GPU: the parallax tiles and passing
+ * vessels move by transform only, so promote just those layers. */
+.lb-hero-scene .lb-journey-clouds, .lb-hero-scene .lb-journey-far,
+.lb-hero-scene .lb-journey-mid, .lb-hero-scene .lb-journey-fore,
+.lb-hero-scene .lb-oncoming, .lb-hero-scene .lb-overtake,
+.lb-hero-scene .lb-boat-rowing, .lb-hero-scene .lb-boat-sail,
+.lb-hero-scene .lb-boat-motor, .lb-hero-scene .lb-fly-left,
+.lb-hero-scene .lb-fly-right {
+  will-change: transform;
+}
+
+/* Standalone safe-area utilities (were provided by the hosting shell). */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
