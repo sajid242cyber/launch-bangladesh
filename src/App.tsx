@@ -6438,8 +6438,8 @@ function authErrorText(e: unknown): string {
       "এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।");
   }
   if (has("password") && (has("weak") || has("short") || has("at least") || has("6"))) {
-    return tr("Password is too short — use at least 6 characters.",
-      "পাসওয়ার্ড খুব ছোট — অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।");
+    return tr("Password is too short — use at least 8 characters.",
+      "পাসওয়ার্ড খুব ছোট — অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।");
   }
   if (has("network")) {
     return tr("Network problem — check your connection and try again.",
@@ -6483,9 +6483,9 @@ function AuthModal({ ctx, mode, preset, close, onSignedIn }: {
         setError(tr("Enter your company name.", "আপনার কোম্পানির নাম লিখুন।"));
         return;
       }
-      if (password.length < 6) {
-        setError(tr("Password is too short — use at least 6 characters.",
-          "পাসওয়ার্ড খুব ছোট — অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।"));
+      if (password.length < 8) {
+        setError(tr("Password is too short — use at least 8 characters.",
+          "পাসওয়ার্ড খুব ছোট — অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।"));
         return;
       }
     }
@@ -6656,7 +6656,7 @@ function AuthModal({ ctx, mode, preset, close, onSignedIn }: {
             <input id="auth-password" type="password" className={inputCls} value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={tab === "register"
-                ? tr("At least 6 characters", "অন্তত ৬ অক্ষর")
+                ? tr("At least 8 characters", "অন্তত ৮ অক্ষর")
                 : tr("Your password", "আপনার পাসওয়ার্ড")}
               autoComplete={tab === "register" ? "new-password" : "current-password"} required />
           </div>

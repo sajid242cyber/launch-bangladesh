@@ -10,3 +10,7 @@ dist
 
 # Binary screenshots are kept locally; the GitHub snapshot push is text-only.
 docs/screenshots/*.png
+
+# README screenshots are served from the live site (/api/img, embedded
+# in api/_shots); the binary copies stay local (snapshot push is text-only).
+docs/screenshots/*.jpg
